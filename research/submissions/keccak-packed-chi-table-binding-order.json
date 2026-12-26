@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Binding the packed chi table before the linear-read challenge is necessary: a two-site edit forges any read after the weights",
+  "claim": "Contribution.result proves that the order in which a packed Keccak chi digit table is bound against the verifier's linear-read weights is a sharp dividing line, over the 1600 sites of the pinned EthLib KeccakBits chi step. After the weights: for every field, every EthLib state a, every weight table w over the chi sites that is nonzero somewhere, and every target c, there is a digit table T agreeing with the honest chi digit table except at two sites, differing from it at one of them, whose weighted linear read equals c; a table chosen after the challenge therefore forges any read value with probability one. Before the weights: every digit table differing from the honest chi digit table is caught by some weight table whose read of it differs from the honest read. A satisfiable instance over the rationals (zero state, all-ones weights, target 7) is proved as Contribution.example_instance.",
+  "novelty": "Merged PR #4589 checks packed Keccak-256 chi with one linear read and a false-acceptance bound of (3n+25)/q, under the limitation that the table is fixed before the independent uniform draws; it does not price what happens if that order is reversed, nor whether the order hypothesis can be weakened. This submission proves the order is exactly sharp for linear reads of the chi digit table: reversed, a two-site edit forges every target value with probability one, so no soundness bound below one is possible; as stated, every wrong table is distinguishable by some challenge. It is the necessity side of the #4589 hypothesis, not a parameter variant of its construction: the mechanism is a forgery/distinguishing dichotomy over the full 1600-site chi table, and the consequence (error one) is in the root statement.",
+  "prior_art": [
+    {
+      "reference": "Merged PR #4589 on MuncleUscles/keccak-proving (packed chi check, 2n+17 prover scalars, one linear read)",
+      "relationship": "Closest precedent: proves the (3n+25)/q soundness bound assuming the table is fixed before the draws, stated verbatim in its limitations. It does not address the reversed order or the necessity of the hypothesis; this submission supplies both sides of that dividing line."
+    },
+    {
+      "reference": "Merged PR #3664 on MuncleUscles/keccak-proving (sponge sumcheck with five packed reads)",
+      "relationship": "Earlier packed-read sumcheck for the sponge; likewise assumes the table is committed before challenges and does not prove the binding order necessary."
+    },
+    {
+      "reference": "Merged PR #4599 on MuncleUscles/keccak-proving (7+7 scalar slice switch with matching per-pass lower bound)",
+      "relationship": "Prices packet width for a slice switch under packet-before-draw order; its limitations note the table and starting claim stay fixed. It does not prove that reversing table/challenge order collapses soundness to one."
+    }
+  ],
+  "research_direction": "keccak: packed chi sumcheck linear-read table binding order necessity dichotomy",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the Keccak chi step whose pinned EthLib form KeccakBits.chi gives the honest digit table studied here.",
+        "priority_evidence": "Published by NIST as FIPS 202 in August 2015."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4589",
+        "title": "Check packed Keccak-256 chi without a product packet: 2n+17 prover scalars and one linear read",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Merged precedent whose limitations fix the table before the draws; the necessity and sharpness of that order is the gap closed here.",
+        "priority_evidence": "Merged 2026-12-26 on MuncleUscles/keccak-proving."
+      }
+    ],
+    "discovery_basis": "Limitations-first audit of newly merged Keccak papers on 2026-12-27: #4589 limitations state verbatim 'The table is fixed before the independent uniform draws.' Anonymous collision searches (table fixed before challenge Keccak; adaptive table forgery linear; linear read forgery table; one-site edit forge; challenge order table binding sumcheck) returned no occupant. The forgery is a two-site edit solving one linear equation over the chi sites; the distinguishing side is a single-site weight. Both directions were formalized directly over EthLib KeccakBits.chi with a rational satisfiable instance."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-packed-chi-table-binding-order.json",
+    "reproduce": "pnp check research/submissions/keccak-packed-chi-table-binding-order.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: limitations audit of merged packed-chi papers, collision scan, Lean formalization, submission drafting."
+  },
+  "limitations": "Scope is a single weighted linear read of the 1600-site digit table of one pinned EthLib chi layer, over an arbitrary field, with the weight table nonzero somewhere. It does not cover multi-read protocols where later challenges depend on earlier replies, commitment or opening proofs that bind the table, wiring of the recorded states, or the full 24-round trace; those are exactly the mechanisms that must enforce the binding order proved necessary here. The forgery edits two sites and need not respect Boolean digit constraints, which is the point: without prior binding, digit validity is not enforced by the read."
+}
