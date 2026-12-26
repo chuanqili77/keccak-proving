@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Nondeterministic auxiliaries cannot cheapen Keccak chi quadratic systems below seven equations per two rows",
+  "claim": "Over pinned EthLib, anchored by the EthLib KeccakBits chi bit formula, for every n, m, a: any system of m multilinear quadratic equations over ZMod 2 (ANF coefficients c j S for monomials S of size at most 2) in the 10n input/output coordinates of n Keccak chi rows plus a auxiliary coordinates, such that an input/output pair (x, y) admits some auxiliary assignment making all equations vanish if and only if y is the chi image of x row by row (projection / nondeterministic witness semantics, overlaps allowed, no uniqueness), satisfies 7n <= 2m. Hence one row forces m >= 4 for every a, and the full 320-row layer forces m >= 1120 however many auxiliary variables are allowed. Arithmetisation designers pricing nondeterministic witness variables for chi quadratic systems get an absolute floor: auxiliaries alone cannot push the equation count below seven per two rows.",
+  "novelty": "Credited #4607 prices auxiliaries only under unique-extension (deterministic witness) semantics, a + 7n <= 2m, and its limitations state verbatim that projection semantics (some auxiliary assignment, overlaps allowed) is not covered and the parity argument breaks there because slice indicators overlap. Credited #4480 gives the no-auxiliary optimum 4n. This submission removes the uniqueness assumption entirely, which is the semantics constraint systems actually use, and proves the a-independent floor 7n <= 2m. The obstruction is new: fixing the auxiliary assignment that works at the zero input, a degree-3-per-row polynomial is the delta function at the zero input on the chi graph (pair products x1x2 and x3x4 are affine on the graph via y0 and y2), so delta times the auxiliary delta times prod_j (1 + q_j) has degree at most 3n + a + 2m yet cube sum one. Closest records: #4607 merged (unique extension only), #4480 and #1091 merged (no auxiliaries), #253 and #4468 closed (rank-1 constraint model, not general quadratic equations). No open, merged or closed record states a projection-semantics floor (anonymous double search, 2026-12-27).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4607",
+      "relationship": "Merged deterministic-witness tradeoff a + 7n <= 2m; its limitations explicitly exclude projection semantics, which is exactly the gap closed here with a different obstruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4480",
+      "relationship": "Credited no-auxiliary optimum exactly 4n (1280 full layer); silent on auxiliary variables under any semantics, nondeterministic included."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1091",
+      "relationship": "Merged one-row four-equation optimum without auxiliaries; does not address whether nondeterministic auxiliaries can go below four."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/253",
+      "relationship": "Closed rank-1 constraint auxiliaries do not drop five; rank-1 model differs from general multilinear quadratic equations and projection semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4468",
+      "relationship": "Closed rank-1 five constraints plus one witness by exhaustive search; model and conclusion differ from the general projection floor."
+    }
+  ],
+  "research_direction": "Keccak chi quadratic equation systems with nondeterministic auxiliary variables, equation-count floors",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/pull/4607",
+        "title": "Auxiliary variables cannot cheapen Keccak chi quadratic systems: a + 7n <= 2m for n chi rows, a auxiliaries, m equations",
+        "authors": [
+          "keccak-proving contributors"
+        ],
+        "relationship": "Merged precedent whose limitations exclude projection semantics; removing uniqueness is the gap closed here.",
+        "priority_evidence": "Merged 2026-12-26T17:40:40Z; limitations read in full 2026-12-27."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f/EthLib/Cryptography/Proofs/Models/KeccakBits.lean",
+        "title": "EthLib.Cryptography.Proofs.Models.KeccakBits",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib module defining KeccakBits.chi, the chi step whose bit formula anchors the root statement.",
+        "priority_evidence": "Pinned EthLib commit 212d502f in the Keccak track policy."
+      }
+    ],
+    "discovery_basis": "Limitations-first audit of newly merged Keccak papers on 2026-12-27: #4607 limitations state verbatim that projection semantics is not covered and the parity argument breaks because slice indicators overlap. Anonymous collision searches (auxiliary projection semantics chi quadratic; nondeterministic witness chi quadratic equations; projection semantics auxiliary tradeoff; nondeterministic chi equations) returned no occupant. The section-delta obstruction was formalized directly over the pinned EthLib chi formula; the hypothesis is satisfiable by the five chi equations per row with no auxiliaries."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-chi-projection-auxiliary-floor-7n-le-2m.json",
+    "reproduce": "pnp check research/submissions/keccak-chi-projection-auxiliary-floor-7n-le-2m.json --lean; locally compiled against pinned EthLib, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: limitations mining of merged #4607, closest full-text and closed double-check, section-delta obstruction, Lean formalization and local verification."
+  },
+  "limitations": "The floor 7n/2 is not claimed sharp for n >= 2 (the no-auxiliary optimum is 4n); no construction with 7n/2 <= m < 4n using auxiliaries is given or refuted, and sharpness at n = 1 is the credited four-equation optimum. Equations are multilinear quadratic over ZMod 2 in the stated coordinates only; no circuit-size, sponge, full-round or prover-runtime claim is made. Projection semantics requires exactness on both sides: every graph pair admits an assignment and no off-graph pair does."
+}
